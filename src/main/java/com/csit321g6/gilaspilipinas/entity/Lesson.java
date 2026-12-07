@@ -1,8 +1,9 @@
 package com.csit321g6.gilaspilipinas.entity;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Child entity. ERD table: Lesson(lesson_id PK, course_id FK, title, content, order_no). */
 @Entity
 @Table(name = "lesson")
 public class Lesson {
@@ -12,7 +13,6 @@ public class Lesson {
     @Column(name = "lesson_id")
     private Long lessonId;
 
-    // Owning side: this creates the course_id foreign key column.
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
@@ -26,6 +26,15 @@ public class Lesson {
     @Column(name = "order_no", nullable = false)
     private Integer orderNo;
 
+    @OneToMany(mappedBy = "lesson", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Material> materials = new ArrayList<>();
+
+    @OneToMany(mappedBy = "lesson", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LessonProgress> progressList = new ArrayList<>();
+
+    @OneToMany(mappedBy = "lesson", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Comment> comments = new ArrayList<>();
+
     public Lesson() {}
 
     public Long getLessonId() { return lessonId; }
@@ -38,4 +47,10 @@ public class Lesson {
     public void setContent(String content) { this.content = content; }
     public Integer getOrderNo() { return orderNo; }
     public void setOrderNo(Integer orderNo) { this.orderNo = orderNo; }
+    public List<Material> getMaterials() { return materials; }
+    public void setMaterials(List<Material> materials) { this.materials = materials; }
+    public List<LessonProgress> getProgressList() { return progressList; }
+    public void setProgressList(List<LessonProgress> progressList) { this.progressList = progressList; }
+    public List<Comment> getComments() { return comments; }
+    public void setComments(List<Comment> comments) { this.comments = comments; }
 }

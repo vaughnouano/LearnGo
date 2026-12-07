@@ -57,7 +57,6 @@ public class CourseServiceImpl implements CourseService {
     public CourseResponse update(Long id, CourseRequest request) {
         log.debug("Updating course id={}", id);
         Course course = findOrThrow(id);
-        // Only a conflict if ANOTHER course already uses this code.
         courseRepository.findByCode(request.code().trim()).ifPresent(other -> {
             if (!other.getCourseId().equals(id)) {
                 throw new DuplicateResourceException("Course code '" + request.code() + "' already exists");
@@ -74,8 +73,8 @@ public class CourseServiceImpl implements CourseService {
     public void delete(Long id) {
         log.debug("Deleting course id={}", id);
         Course course = findOrThrow(id);
-        courseRepository.delete(course); // cascades to its lessons
-        log.info("Deleted course id={} (and its lessons)", id);
+        courseRepository.delete(course);
+        log.info("Deleted course id={} (and its lessons/quizzes)", id);
     }
 
     private Course findOrThrow(Long id) {
@@ -92,6 +91,7 @@ public class CourseServiceImpl implements CourseService {
     }
 
     private CourseResponse toResponse(Course c) {
-        return new CourseResponse(c.getCourseId(), c.getCode(), c.getTitle(), c.getDescription(), c.getLessons().size());
+        return new CourseResponse(c.getCourseId(), c.getCode(), c.getTitle(), c.getDescription(),
+                c.getLessons().size(), c.getQuizzes().size());
     }
 }

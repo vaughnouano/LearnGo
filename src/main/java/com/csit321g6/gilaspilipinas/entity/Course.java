@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Parent entity. ERD table: Course(course_id PK, code, title, description). One Course has many Lessons. */
 @Entity
 @Table(name = "course")
 public class Course {
@@ -23,10 +22,14 @@ public class Course {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    // Inverse (non-owning) side: the FK lives in the lesson table.
-    // cascade ALL + orphanRemoval: deleting a course also deletes its lessons.
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Lesson> lessons = new ArrayList<>();
+
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Quiz> quizzes = new ArrayList<>();
+
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Enrollment> enrollments = new ArrayList<>();
 
     public Course() {}
 
@@ -40,4 +43,8 @@ public class Course {
     public void setDescription(String description) { this.description = description; }
     public List<Lesson> getLessons() { return lessons; }
     public void setLessons(List<Lesson> lessons) { this.lessons = lessons; }
+    public List<Quiz> getQuizzes() { return quizzes; }
+    public void setQuizzes(List<Quiz> quizzes) { this.quizzes = quizzes; }
+    public List<Enrollment> getEnrollments() { return enrollments; }
+    public void setEnrollments(List<Enrollment> enrollments) { this.enrollments = enrollments; }
 }

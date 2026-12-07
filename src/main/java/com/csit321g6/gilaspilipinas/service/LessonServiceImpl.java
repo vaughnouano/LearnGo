@@ -2,6 +2,7 @@ package com.csit321g6.gilaspilipinas.service;
 
 import com.csit321g6.gilaspilipinas.dto.LessonRequest;
 import com.csit321g6.gilaspilipinas.dto.LessonResponse;
+import com.csit321g6.gilaspilipinas.dto.MaterialResponse;
 import com.csit321g6.gilaspilipinas.entity.Course;
 import com.csit321g6.gilaspilipinas.entity.Lesson;
 import com.csit321g6.gilaspilipinas.exception.ResourceNotFoundException;
@@ -31,7 +32,7 @@ public class LessonServiceImpl implements LessonService {
     @Transactional
     public LessonResponse create(LessonRequest request) {
         log.debug("Creating lesson '{}' for courseId={}", request.title(), request.courseId());
-        Course course = findCourseOrThrow(request.courseId()); // parent must exist first
+        Course course = findCourseOrThrow(request.courseId());
         Lesson lesson = new Lesson();
         apply(lesson, request, course);
         Lesson saved = lessonRepository.save(lesson);
@@ -104,7 +105,10 @@ public class LessonServiceImpl implements LessonService {
     }
 
     private LessonResponse toResponse(Lesson l) {
+        List<MaterialResponse> mats = l.getMaterials().stream()
+                .map(m -> new MaterialResponse(m.getMaterialId(), l.getLessonId(), m.getFileName(), m.getFileUrl(), m.getFileType()))
+                .toList();
         return new LessonResponse(l.getLessonId(), l.getCourse().getCourseId(), l.getCourse().getTitle(),
-                l.getTitle(), l.getContent(), l.getOrderNo());
+                l.getTitle(), l.getContent(), l.getOrderNo(), mats);
     }
 }
