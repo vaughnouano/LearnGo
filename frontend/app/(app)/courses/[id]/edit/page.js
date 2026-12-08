@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { getCourse, updateCourse } from "@/lib/api";
 import useFetch from "@/hooks/useFetch";
@@ -19,9 +20,27 @@ export default function EditCoursePage() {
 
   return (
     <div className="narrow">
-      <h1>Edit course</h1>
-      <CourseForm initial={course} submitLabel="Save changes" onSubmit={handleUpdate}
-        onCancel={() => router.push(`/courses/${id}`)} />
+      <Link href={`/courses/${id}`} className="back">← Back to course</Link>
+      <div
+        style={{
+          marginBottom: 24,
+          paddingBottom: 18,
+          borderBottom: "1.5px solid #0a0a0a",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+          <span className="code-badge" style={{ background: "#ffffff" }}>{course.code}</span>
+          <span className="pill pill-dark">Editing</span>
+        </div>
+        <h1>Edit course</h1>
+        <p className="subtitle">Update the course code, title, or overview shown in the catalog.</p>
+      </div>
+      <CourseForm
+        initial={course}
+        submitLabel="Save changes"
+        onSubmit={handleUpdate}
+        onCancel={() => router.push(`/courses/${id}`)}
+      />
     </div>
   );
 }
