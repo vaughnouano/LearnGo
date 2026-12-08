@@ -5,18 +5,31 @@ import { loginUser, registerUser, updateUserProfile } from "@/lib/api";
 const AuthContext = createContext(null);
 const SESSION_KEY = "learngo_session";
 
+function readStoredSession() {
+  try {
+    const saved = localStorage.getItem(SESSION_KEY);
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SESSION_KEY);
-      if (saved) setUser(JSON.parse(saved));
-    } catch {
-      /* ignore broken storage */
-    }
+    setUser(readStoredSession());
     setReady(true);
+
+    // Keep session synchronized across open browser tabs.
+    function handleStorage(event) {
+      if (event.key === SESSION_KEY) {
+        setUser(readStoredSession());
+      }
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
   function startSession(u) {
@@ -59,7 +72,9 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, ready, register, login, logout, updateProfile }}>
+    <AuthContext.Provider
+      value={{ user, ready, isAuthenticated: Boolean(user), register, login, logout, updateProfile }}
+    >
       {children}
     </AuthContext.Provider>
   );
